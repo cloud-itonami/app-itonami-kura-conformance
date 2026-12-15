@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-kura-conformance
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.kuraconformance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-kura-conformance")
+  (:iri-base "https://itonami.cloud/ns/kura-conformance#")
+
+  (class :kura-conformance/ConformanceRun
+    (:extends [:kotoba/Resource])
+    (:implements [:kura-conformance/DomainGovernedArtifact])
+    (:primary-key :kura-conformance/runId)
+    (:required [:kura-conformance/runId :kura-conformance/startedAt :kura-conformance/completedAt :kura-conformance/totalAssertions :kura-conformance/passedAssertions :kura-conformance/failedAssertions :kura-conformance/isHealthy :kura-conformance/deploymentId])
+    (:invariant "Every assertion in the kura shard-store contract must be evaluated against a real async transport; synchronous fakes are insufficient.")
+    (:meaning "governs"))
+
+  (class :kura-conformance/StorageProvider
+    (:extends [:kotoba/Resource])
+    (:implements [:kura-conformance/DomainGovernedArtifact])
+    (:primary-key :kura-conformance/providerId)
+    (:required [:kura-conformance/providerId :kura-conformance/providerName :kura-conformance/transportProtocol :kura-conformance/bucketName :kura-conformance/isActive :kura-conformance/runId :kura-conformance/durabilityCheckId])
+    (:invariant "A storage provider is considered conformant only when all 19 contract assertions pass under its native transport protocol.")
+    (:meaning "validates"))
+
+  (class :kura-conformance/ContractAssertion
+    (:extends [:kotoba/Resource])
+    (:implements [:kura-conformance/DomainGovernedArtifact])
+    (:primary-key :kura-conformance/assertionId)
+    (:required [:kura-conformance/assertionId :kura-conformance/assertionName :kura-conformance/assertionCategory :kura-conformance/isAsync :kura-conformance/usesAdvanced :kura-conformance/probeResultId])
+    (:invariant "A canary write must be readable on a subsequent invocation within the same bucket, confirming eventual consistency.")
+    (:meaning "enforces"))
+
+  (class :kura-conformance/ProbeResult
+    (:extends [:kotoba/Resource])
+    (:implements [:kura-conformance/DomainGovernedArtifact])
+    (:primary-key :kura-conformance/probeResultId)
+    (:required [:kura-conformance/probeResultId :kura-conformance/passed :kura-conformance/failureMessage :kura-conformance/latencyMs :kura-conformance/evaluatedAt :kura-conformance/runId])
+    (:invariant "Property reads routed through :advanced must resolve to the correct keyword; un-inferred renames (e.g. .-Xa) must be detected as failures.")
+    (:meaning "guards"))
+
+  (class :kura-conformance/WorkerDeployment
+    (:extends [:kotoba/Resource])
+    (:implements [:kura-conformance/DomainGovernedArtifact])
+    (:primary-key :kura-conformance/deploymentId)
+    (:required [:kura-conformance/deploymentId :kura-conformance/workerName :kura-conformance/compatibilityDate :kura-conformance/cronSchedule :kura-conformance/isLive])
+    (:invariant "Conformance runs must execute on a fixed cron interval (30 minutes) to ensure multi-hour outages produce multiple samples rather than a sing")
+    (:meaning "regulates"))
+
+  (class :kura-conformance/DurabilityCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:kura-conformance/DomainGovernedArtifact])
+    (:primary-key :kura-conformance/durabilityCheckId)
+    (:required [:kura-conformance/durabilityCheckId :kura-conformance/shardKey :kura-conformance/writeSucceeded :kura-conformance/readSucceeded :kura-conformance/checkedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A scheduled canary write-and-read cycle that verifies data persists correctly across the storage provider's durability guarantees."))
+
+  (relation :kura-conformance/runExecutedAgainstProvider
+    (:from :kura-conformance/ConformanceRun)
+    (:to :kura-conformance/StorageProvider)
+    (:foreign-key :kura-conformance/runId))
+
+  (relation :kura-conformance/runContainsProbeResults
+    (:from :kura-conformance/ConformanceRun)
+    (:to :kura-conformance/ProbeResult)
+    (:foreign-key :kura-conformance/runId))
+
+  (relation :kura-conformance/probeResultEvaluatesAssertion
+    (:from :kura-conformance/ProbeResult)
+    (:to :kura-conformance/ContractAssertion)
+    (:foreign-key :kura-conformance/probeResultId))
+
+  (relation :kura-conformance/workerDeploymentSchedulesRuns
+    (:from :kura-conformance/WorkerDeployment)
+    (:to :kura-conformance/ConformanceRun)
+    (:foreign-key :kura-conformance/deploymentId))
+
+  (relation :kura-conformance/durabilityCheckTargetsProvider
+    (:from :kura-conformance/DurabilityCheck)
+    (:to :kura-conformance/StorageProvider)
+    (:foreign-key :kura-conformance/durabilityCheckId))
+
+  (action :kura-conformance/initiate-conformance-run
+    (:target :kura-conformance/ConformanceRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Start a new conformance run against the specified storage provider, evaluating all contract assertions."))
+
+  (action :kura-conformance/record-probe-outcome
+    (:target :kura-conformance/ProbeResult)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record the pass/fail result and latency for a single contract assertion evaluation."))
+
+  (action :kura-conformance/register-storage-provider
+    (:target :kura-conformance/StorageProvider)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Add a new storage provider (R2 or B2) to the conformance testing roster."))
+
+  (action :kura-conformance/execute-durability-canary
+    (:target :kura-conformance/DurabilityCheck)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Perform a scheduled canary write-and-read cycle against the target storage provider."))
+
+  (action :kura-conformance/promote-worker-deployment
+    (:target :kura-conformance/WorkerDeployment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a worker deployment as live and enable its cron schedule for conformance runs."))
+
+)

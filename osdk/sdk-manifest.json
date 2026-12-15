@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kura-conformance-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiKuraConformance",
+  "ontologySha256": "7d0c65b1744f0874abc9bce6f795ea46075def6f3b48e3ab62b60c7ce450bf41",
+  "ontologyMetadataSha256": "1920255dd97034372917c980ea0573ca4dfa39620658396a58b5b8c1cab8cbab",
+  "sdkTreeSha256": "e3e9afd5662c95536e1a5f6cd1bf299a7f13589b82c6c932bc029acecead304d",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "4ddd1ceb0b676674e3e6d088cfc10fedcec8903f698631390103677cdcada7b9"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "de693a69047eaab5c8bfc3f0a03a44242ec573edd78087ce03f66e1fa975b849"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "2d3f29ade4bcf438ce49e794c8a76614a146fcd4b694dedd7d78c02953844f4a"
+    },
+    {
+      "path": "sdk/ontology/actions/executeDurabilityCanary.ts",
+      "sha256": "6d594e0c25e41b22e71621db0da0882266baea6f5927743248f16b49929f3431"
+    },
+    {
+      "path": "sdk/ontology/actions/initiateConformanceRun.ts",
+      "sha256": "0d33974e5772b82db0a2af5b351fbc3d1463d150e018873c9acbf62d872457af"
+    },
+    {
+      "path": "sdk/ontology/actions/promoteWorkerDeployment.ts",
+      "sha256": "5ebb5e73e6ed20cb47bf6f68fdc877afc96bab8050a1dd3631b171b214642c41"
+    },
+    {
+      "path": "sdk/ontology/actions/recordProbeOutcome.ts",
+      "sha256": "52f333ea3c26ec2b9e5bc632fe5dda5a41d49498f1c98e9ea3cff9e4f288ca61"
+    },
+    {
+      "path": "sdk/ontology/actions/registerStorageProvider.ts",
+      "sha256": "7b7f27cb1f888ad1c5a84bfe661568489071a9c7d78c690bd251a120aee94820"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "fa6e18cc2fcfe5bf418ac180019d39ad17a666339bd193531413b441db0c667d"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "c265d3d2ccc0676440ec1a3bfe73decd8d235703f2aeae5bf0385a91065edf2c"
+    },
+    {
+      "path": "sdk/ontology/objects/ConformanceRun.ts",
+      "sha256": "43c27ea044b86729eca0256df3f79fffe948bea7c50129c67def0d97822eba1b"
+    },
+    {
+      "path": "sdk/ontology/objects/ContractAssertion.ts",
+      "sha256": "b7f7d49d0bce8c8dc52718d6c6d7d8daea3c8653d3cfc1f4f178638c3f871cb0"
+    },
+    {
+      "path": "sdk/ontology/objects/DurabilityCheck.ts",
+      "sha256": "a4af5641c7a04bd69b9fa9c54de60b4695aaf64b3c018fe4a916d4755661a3c8"
+    },
+    {
+      "path": "sdk/ontology/objects/ProbeResult.ts",
+      "sha256": "64c83d5248eac647192372598fe00df81db3eb3fd2e4322c322306ea34d48d3c"
+    },
+    {
+      "path": "sdk/ontology/objects/StorageProvider.ts",
+      "sha256": "1827760c1dfa17a919e82aa9bd90114d48c2936447a7beec7e4d7e1c2f99626a"
+    },
+    {
+      "path": "sdk/ontology/objects/WorkerDeployment.ts",
+      "sha256": "637a1c7b60f3578af5b1a477eae4244474e9d5cb771531a118cf58a875dd146f"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
