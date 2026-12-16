@@ -19,21 +19,24 @@ import type {
 export namespace StorageProvider {
   export type PropertyKeys =
     | 'bucketName'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'durabilityCheckId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
+    | 'ontologyVerificationState'
     | 'providerId'
     | 'providerName'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'runId'
     | 'transportProtocol'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly durabilityChecks: $SingleLinkAccessor<DurabilityCheck>;
+    readonly durabilityChecks: DurabilityCheck.ObjectSet;
     readonly runs: $SingleLinkAccessor<ConformanceRun>;
   }
 
@@ -47,15 +50,15 @@ export namespace StorageProvider {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DurabilityCheckId'
+     *   display name: 'CreatedAt'
      */
-    readonly durabilityCheckId: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -83,6 +86,12 @@ export namespace StorageProvider {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ProviderId'
      */
     readonly providerId: $PropType['string'];
@@ -92,6 +101,18 @@ export namespace StorageProvider {
      *   display name: 'ProviderName'
      */
     readonly providerName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +167,7 @@ export interface StorageProvider extends $ObjectTypeDefinition {
     strictProps: StorageProvider.StrictProps;
     requiredProps: 'providerId';
     apiName: 'StorageProvider';
-    description: 'A backing object-storage service (e.g. Cloudflare R2, Backblaze B2) against which the kura shard-store contract is verified.';
+    description: 'A registered storage backend (Cloudflare R2, Backblaze B2, etc.) against which kura shard-store conformance is executed.';
     displayName: 'Storage Provider';
     icon: {
       type: 'blueprint';
@@ -155,13 +176,13 @@ export interface StorageProvider extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      durabilityChecks: $ObjectMetadata.Link<DurabilityCheck, false>;
+      durabilityChecks: $ObjectMetadata.Link<DurabilityCheck, true>;
       runs: $ObjectMetadata.Link<ConformanceRun, false>;
     };
     pluralDisplayName: '';
@@ -177,15 +198,15 @@ export interface StorageProvider extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DurabilityCheckId'
+       *   display name: 'CreatedAt'
        */
-      durabilityCheckId: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,6 +234,12 @@ export interface StorageProvider extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ProviderId'
        */
       providerId: $PropertyDef<'string', 'non-nullable', 'single'>;
@@ -222,6 +249,18 @@ export interface StorageProvider extends $ObjectTypeDefinition {
        *   display name: 'ProviderName'
        */
       providerName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

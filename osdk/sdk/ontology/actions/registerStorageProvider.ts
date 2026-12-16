@@ -17,17 +17,17 @@ export namespace registerStorageProvider {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    durabilityCheckId: {
-      displayName: 'DurabilityCheckId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,6 +53,12 @@ export namespace registerStorageProvider {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     providerId: {
       displayName: 'ProviderId';
       multiplicity: false;
@@ -63,6 +69,18 @@ export namespace registerStorageProvider {
       displayName: 'ProviderName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     runId: {
@@ -92,14 +110,14 @@ export namespace registerStorageProvider {
   };
 
   /**
-   * Add a new storage provider (R2 or B2) to the conformance testing roster.
+   * Registers a new storage backend (R2, B2, etc.) for inclusion in the conformance testing matrix.
    */
   export interface Params {
     readonly bucketName: ActionParam.PrimitiveType<'string'>;
 
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly durabilityCheckId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -109,9 +127,15 @@ export namespace registerStorageProvider {
 
     readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly providerId: ActionParam.PrimitiveType<'string'>;
 
     readonly providerName: ActionParam.PrimitiveType<'string'>;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly runId?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -125,7 +149,7 @@ export namespace registerStorageProvider {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Add a new storage provider (R2 or B2) to the conformance testing roster.
+     * Registers a new storage backend (R2, B2, etc.) for inclusion in the conformance testing matrix.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerStorageProvider.Params,
@@ -140,21 +164,24 @@ export namespace registerStorageProvider {
 }
 
 /**
- * Add a new storage provider (R2 or B2) to the conformance testing roster.
+ * Registers a new storage backend (R2, B2, etc.) for inclusion in the conformance testing matrix.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} bucketName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [durabilityCheckId]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} providerId
  * @param {ActionParam.PrimitiveType<"string">} providerName
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} [runId]
  * @param {ActionParam.PrimitiveType<"string">} transportProtocol
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -163,7 +190,7 @@ export namespace registerStorageProvider {
 export interface registerStorageProvider extends ActionDefinition<registerStorageProvider.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerStorageProvider';
-    description: 'Add a new storage provider (R2 or B2) to the conformance testing roster.';
+    description: 'Registers a new storage backend (R2, B2, etc.) for inclusion in the conformance testing matrix.';
     displayName: 'Register Storage Provider';
     modifiedEntities: {
       StorageProvider: {

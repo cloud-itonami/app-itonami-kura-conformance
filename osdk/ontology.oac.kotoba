@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-kura-conformance")
   (:iri-base "https://itonami.cloud/ns/kura-conformance#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :kura-conformance/ConformanceRun
     (:extends [:kotoba/Resource])
-    (:implements [:kura-conformance/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kura-conformance/runId)
-    (:required [:kura-conformance/runId :kura-conformance/startedAt :kura-conformance/completedAt :kura-conformance/totalAssertions :kura-conformance/passedAssertions :kura-conformance/failedAssertions :kura-conformance/isHealthy :kura-conformance/deploymentId])
-    (:invariant "Every assertion in the kura shard-store contract must be evaluated against a real async transport; synchronous fakes are insufficient.")
-    (:meaning "governs"))
-
-  (class :kura-conformance/StorageProvider
-    (:extends [:kotoba/Resource])
-    (:implements [:kura-conformance/DomainGovernedArtifact])
-    (:primary-key :kura-conformance/providerId)
-    (:required [:kura-conformance/providerId :kura-conformance/providerName :kura-conformance/transportProtocol :kura-conformance/bucketName :kura-conformance/isActive :kura-conformance/runId :kura-conformance/durabilityCheckId])
-    (:invariant "A storage provider is considered conformant only when all 19 contract assertions pass under its native transport protocol.")
-    (:meaning "validates"))
-
-  (class :kura-conformance/ContractAssertion
-    (:extends [:kotoba/Resource])
-    (:implements [:kura-conformance/DomainGovernedArtifact])
-    (:primary-key :kura-conformance/assertionId)
-    (:required [:kura-conformance/assertionId :kura-conformance/assertionName :kura-conformance/assertionCategory :kura-conformance/isAsync :kura-conformance/usesAdvanced :kura-conformance/probeResultId])
-    (:invariant "A canary write must be readable on a subsequent invocation within the same bucket, confirming eventual consistency.")
-    (:meaning "enforces"))
+    (:required [:kura-conformance/runId :kura-conformance/startedAt :kura-conformance/completedAt :kura-conformance/totalProbes :kura-conformance/passedProbes :kura-conformance/failedProbes :kura-conformance/verdict :kura-conformance/deploymentId])
+    (:invariant "Every IShardStore operation must produce identical results regardless of transport synchronicity; async transports must not silently degrade")
+    (:meaning "governed-interface"))
 
   (class :kura-conformance/ProbeResult
     (:extends [:kotoba/Resource])
-    (:implements [:kura-conformance/DomainGovernedArtifact])
-    (:primary-key :kura-conformance/probeResultId)
-    (:required [:kura-conformance/probeResultId :kura-conformance/passed :kura-conformance/failureMessage :kura-conformance/latencyMs :kura-conformance/evaluatedAt :kura-conformance/runId])
-    (:invariant "Property reads routed through :advanced must resolve to the correct keyword; un-inferred renames (e.g. .-Xa) must be detected as failures.")
-    (:meaning "guards"))
-
-  (class :kura-conformance/WorkerDeployment
-    (:extends [:kotoba/Resource])
-    (:implements [:kura-conformance/DomainGovernedArtifact])
-    (:primary-key :kura-conformance/deploymentId)
-    (:required [:kura-conformance/deploymentId :kura-conformance/workerName :kura-conformance/compatibilityDate :kura-conformance/cronSchedule :kura-conformance/isLive])
-    (:invariant "Conformance runs must execute on a fixed cron interval (30 minutes) to ensure multi-hour outages produce multiple samples rather than a sing")
-    (:meaning "regulates"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kura-conformance/probeId)
+    (:required [:kura-conformance/probeId :kura-conformance/probeName :kura-conformance/passed :kura-conformance/actualValue :kura-conformance/expectedValue :kura-conformance/latencyMs :kura-conformance/recordedAt :kura-conformance/runId :kura-conformance/assertionId])
+    (:invariant "A run is PASS only when all probe results are passed; any single failure yields FAIL; missing results yield INCONCLUSIVE.")
+    (:meaning "governed-verdict"))
 
   (class :kura-conformance/DurabilityCheck
     (:extends [:kotoba/Resource])
-    (:implements [:kura-conformance/DomainGovernedArtifact])
-    (:primary-key :kura-conformance/durabilityCheckId)
-    (:required [:kura-conformance/durabilityCheckId :kura-conformance/shardKey :kura-conformance/writeSucceeded :kura-conformance/readSucceeded :kura-conformance/checkedAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A scheduled canary write-and-read cycle that verifies data persists correctly across the storage provider's durability guarantees."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kura-conformance/checkId)
+    (:required [:kura-conformance/checkId :kura-conformance/canaryShardKey :kura-conformance/writeSucceeded :kura-conformance/readBackSucceeded :kura-conformance/integrityDigest :kura-conformance/checkedAt :kura-conformance/providerId])
+    (:invariant "A storage provider must have a valid transport protocol and bucket binding before any conformance run may target it.")
+    (:meaning "governed-registration"))
 
-  (relation :kura-conformance/runExecutedAgainstProvider
-    (:from :kura-conformance/ConformanceRun)
-    (:to :kura-conformance/StorageProvider)
-    (:foreign-key :kura-conformance/runId))
+  (class :kura-conformance/StorageProvider
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kura-conformance/providerId)
+    (:required [:kura-conformance/providerId :kura-conformance/providerName :kura-conformance/transportProtocol :kura-conformance/bucketName :kura-conformance/registeredAt :kura-conformance/isActive :kura-conformance/runId])
+    (:invariant "A canary check is valid only when both write and read-back succeed with matching integrity digests; partial success invalidates the check.")
+    (:meaning "governed-canary"))
+
+  (class :kura-conformance/WorkerDeployment
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kura-conformance/deploymentId)
+    (:required [:kura-conformance/deploymentId :kura-conformance/workerName :kura-conformance/compatibilityDate :kura-conformance/cronSchedule :kura-conformance/deployedAt :kura-conformance/isPromoted])
+    (:invariant "A worker deployment cannot be promoted unless at least one conformance run against its target provider has returned PASS.")
+    (:meaning "governed-promotion"))
+
+  (class :kura-conformance/ContractAssertion
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kura-conformance/assertionId)
+    (:required [:kura-conformance/assertionId :kura-conformance/assertionName :kura-conformance/protocolVersion :kura-conformance/isAsync :kura-conformance/requiresAdvanced :kura-conformance/documentedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A formal assertion in the kura shard-store contract specification, defining expected behavior for a specific protocol operation."))
 
   (relation :kura-conformance/runContainsProbeResults
     (:from :kura-conformance/ConformanceRun)
     (:to :kura-conformance/ProbeResult)
     (:foreign-key :kura-conformance/runId))
 
-  (relation :kura-conformance/probeResultEvaluatesAssertion
-    (:from :kura-conformance/ProbeResult)
-    (:to :kura-conformance/ContractAssertion)
-    (:foreign-key :kura-conformance/probeResultId))
+  (relation :kura-conformance/runExecutedAgainstProvider
+    (:from :kura-conformance/ConformanceRun)
+    (:to :kura-conformance/StorageProvider)
+    (:foreign-key :kura-conformance/runId))
 
-  (relation :kura-conformance/workerDeploymentSchedulesRuns
+  (relation :kura-conformance/providerHostsDurabilityChecks
+    (:from :kura-conformance/StorageProvider)
+    (:to :kura-conformance/DurabilityCheck)
+    (:foreign-key :kura-conformance/providerId))
+
+  (relation :kura-conformance/deploymentExecutesRuns
     (:from :kura-conformance/WorkerDeployment)
     (:to :kura-conformance/ConformanceRun)
     (:foreign-key :kura-conformance/deploymentId))
 
-  (relation :kura-conformance/durabilityCheckTargetsProvider
-    (:from :kura-conformance/DurabilityCheck)
-    (:to :kura-conformance/StorageProvider)
-    (:foreign-key :kura-conformance/durabilityCheckId))
+  (relation :kura-conformance/assertionCoversProbe
+    (:from :kura-conformance/ContractAssertion)
+    (:to :kura-conformance/ProbeResult)
+    (:foreign-key :kura-conformance/assertionId))
+
+  (cross-relation :kura-conformance/kuraConformanceToRepositoryAnchor
+    (:from :kura-conformance/ConformanceRun)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kura-conformance/repositoryAnchorId))
+
+  (cross-relation :kura-conformance/kuraConformanceToCanonicalParent
+    (:from :kura-conformance/ConformanceRun)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kura-conformance/canonicalTargetId))
 
   (action :kura-conformance/initiate-conformance-run
     (:target :kura-conformance/ConformanceRun)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Start a new conformance run against the specified storage provider, evaluating all contract assertions."))
+    (:meaning "Creates a new conformance run targeting a registered storage provider, scheduling probe execution against the kura shard-store contract."))
 
   (action :kura-conformance/record-probe-outcome
     (:target :kura-conformance/ProbeResult)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record the pass/fail result and latency for a single contract assertion evaluation."))
-
-  (action :kura-conformance/register-storage-provider
-    (:target :kura-conformance/StorageProvider)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Add a new storage provider (R2 or B2) to the conformance testing roster."))
+    (:meaning "Records the result of a single probe assertion including pass/fail status, actual vs expected values, and latency measurement."))
 
   (action :kura-conformance/execute-durability-canary
     (:target :kura-conformance/DurabilityCheck)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Perform a scheduled canary write-and-read cycle against the target storage provider."))
+    (:meaning "Triggers a canary write-and-read-back cycle against a storage provider to verify ongoing data integrity."))
+
+  (action :kura-conformance/register-storage-provider
+    (:target :kura-conformance/StorageProvider)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new storage backend (R2, B2, etc.) for inclusion in the conformance testing matrix."))
 
   (action :kura-conformance/promote-worker-deployment
     (:target :kura-conformance/WorkerDeployment)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark a worker deployment as live and enable its cron schedule for conformance runs."))
+    (:meaning "Promotes a worker deployment to production status, enabling scheduled cron-based conformance execution."))
 
 )

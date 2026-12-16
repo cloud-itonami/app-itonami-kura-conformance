@@ -18,25 +18,49 @@ import type {
 
 export namespace ProbeResult {
   export type PropertyKeys =
+    | 'actualValue'
+    | 'assertionId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'evaluatedAt'
     | 'executionMode'
-    | 'failureMessage'
+    | 'expectedValue'
     | 'governanceStatus'
     | 'latencyMs'
+    | 'ontologyVerificationState'
     | 'passed'
-    | 'probeResultId'
+    | 'probeId'
+    | 'probeName'
+    | 'recordedAt'
+    | 'repositoryAnchorId'
     | 'runId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly assertion: ContractAssertion.ObjectSet;
-    readonly run: $SingleLinkAccessor<ConformanceRun>;
+    readonly coveringAssertion: $SingleLinkAccessor<ContractAssertion>;
+    readonly parentRun: $SingleLinkAccessor<ConformanceRun>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActualValue'
+     */
+    readonly actualValue: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'AssertionId'
+     */
+    readonly assertionId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,21 +76,15 @@ export namespace ProbeResult {
     /**
      *   property status: active
      *
-     *   display name: 'EvaluatedAt'
-     */
-    readonly evaluatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'FailureMessage'
+     *   display name: 'ExpectedValue'
      */
-    readonly failureMessage: $PropType['string'] | undefined;
+    readonly expectedValue: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,15 +100,39 @@ export namespace ProbeResult {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'Passed'
      */
     readonly passed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProbeResultId'
+     *   display name: 'ProbeId'
      */
-    readonly probeResultId: $PropType['string'];
+    readonly probeId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProbeName'
+     */
+    readonly probeName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordedAt'
+     */
+    readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +172,16 @@ export interface ProbeResult extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ProbeResult';
-  primaryKeyApiName: 'probeResultId';
+  primaryKeyApiName: 'probeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ProbeResult.ObjectSet;
     props: ProbeResult.Props;
     linksType: ProbeResult.Links;
     strictProps: ProbeResult.StrictProps;
-    requiredProps: 'probeResultId';
+    requiredProps: 'probeId';
     apiName: 'ProbeResult';
-    description: 'The outcome of evaluating a single contract assertion against a specific storage provider during a conformance run.';
+    description: 'The outcome of a single probe assertion within a conformance run, capturing the specific kura protocol operation tested and whether it matched expected behavior.';
     displayName: 'Probe Result';
     icon: {
       type: 'blueprint';
@@ -148,19 +190,37 @@ export interface ProbeResult extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assertion: $ObjectMetadata.Link<ContractAssertion, true>;
-      run: $ObjectMetadata.Link<ConformanceRun, false>;
+      coveringAssertion: $ObjectMetadata.Link<ContractAssertion, false>;
+      parentRun: $ObjectMetadata.Link<ConformanceRun, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'probeResultId';
+    primaryKeyApiName: 'probeId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActualValue'
+       */
+      actualValue: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'AssertionId'
+       */
+      assertionId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,21 +236,15 @@ export interface ProbeResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EvaluatedAt'
-       */
-      evaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FailureMessage'
+       *   display name: 'ExpectedValue'
        */
-      failureMessage: $PropertyDef<'string', 'nullable', 'single'>;
+      expectedValue: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,15 +260,39 @@ export interface ProbeResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'Passed'
        */
       passed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProbeResultId'
+       *   display name: 'ProbeId'
        */
-      probeResultId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      probeId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProbeName'
+       */
+      probeName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordedAt'
+       */
+      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +314,7 @@ export interface ProbeResult extends $ObjectTypeDefinition {
     };
     rid: 'ri.ProbeResult';
     status: 'ACTIVE';
-    titleProperty: 'probeResultId';
+    titleProperty: 'probeId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +324,7 @@ export const ProbeResult = {
   type: 'object',
   apiName: 'ProbeResult',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'probeResultId',
+  primaryKeyApiName: 'probeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ProbeResult',

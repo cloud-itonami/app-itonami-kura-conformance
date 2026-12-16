@@ -17,23 +17,40 @@ import type {
 
 export namespace DurabilityCheck {
   export type PropertyKeys =
+    | 'canaryShardKey'
+    | 'canonicalTargetId'
     | 'checkedAt'
+    | 'checkId'
     | 'createdAt'
-    | 'durabilityCheckId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'readSucceeded'
-    | 'shardKey'
+    | 'integrityDigest'
+    | 'ontologyVerificationState'
+    | 'providerId'
+    | 'readBackSucceeded'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'writeSucceeded';
 
   export interface Links {
-    readonly provider: StorageProvider.ObjectSet;
+    readonly hostProvider: $SingleLinkAccessor<StorageProvider>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanaryShardKey'
+     */
+    readonly canaryShardKey: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -43,15 +60,15 @@ export namespace DurabilityCheck {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CheckId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly checkId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'DurabilityCheckId'
+     *   display name: 'CreatedAt'
      */
-    readonly durabilityCheckId: $PropType['string'];
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -73,15 +90,33 @@ export namespace DurabilityCheck {
     /**
      *   property status: active
      *
-     *   display name: 'ReadSucceeded'
+     *   display name: 'IntegrityDigest'
      */
-    readonly readSucceeded: $PropType['boolean'] | undefined;
+    readonly integrityDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ShardKey'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly shardKey: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProviderId'
+     */
+    readonly providerId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReadBackSucceeded'
+     */
+    readonly readBackSucceeded: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +156,16 @@ export interface DurabilityCheck extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DurabilityCheck';
-  primaryKeyApiName: 'durabilityCheckId';
+  primaryKeyApiName: 'checkId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DurabilityCheck.ObjectSet;
     props: DurabilityCheck.Props;
     linksType: DurabilityCheck.Links;
     strictProps: DurabilityCheck.StrictProps;
-    requiredProps: 'durabilityCheckId';
+    requiredProps: 'checkId';
     apiName: 'DurabilityCheck';
-    description: "A scheduled canary write-and-read cycle that verifies data persists correctly across the storage provider's durability guarantees.";
+    description: 'A scheduled canary durability verification that writes and re-reads a known shard to confirm the storage provider maintains data integrity over time.';
     displayName: 'Durability Check';
     icon: {
       type: 'blueprint';
@@ -139,18 +174,30 @@ export interface DurabilityCheck extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      provider: $ObjectMetadata.Link<StorageProvider, true>;
+      hostProvider: $ObjectMetadata.Link<StorageProvider, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'durabilityCheckId';
+    primaryKeyApiName: 'checkId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanaryShardKey'
+       */
+      canaryShardKey: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -160,15 +207,15 @@ export interface DurabilityCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CheckId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      checkId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DurabilityCheckId'
+       *   display name: 'CreatedAt'
        */
-      durabilityCheckId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +237,33 @@ export interface DurabilityCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReadSucceeded'
+       *   display name: 'IntegrityDigest'
        */
-      readSucceeded: $PropertyDef<'boolean', 'nullable', 'single'>;
+      integrityDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShardKey'
+       *   display name: 'OntologyVerificationState'
        */
-      shardKey: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProviderId'
+       */
+      providerId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReadBackSucceeded'
+       */
+      readBackSucceeded: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +285,7 @@ export interface DurabilityCheck extends $ObjectTypeDefinition {
     };
     rid: 'ri.DurabilityCheck';
     status: 'ACTIVE';
-    titleProperty: 'durabilityCheckId';
+    titleProperty: 'checkId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +295,7 @@ export const DurabilityCheck = {
   type: 'object',
   apiName: 'DurabilityCheck',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'durabilityCheckId',
+  primaryKeyApiName: 'checkId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DurabilityCheck',

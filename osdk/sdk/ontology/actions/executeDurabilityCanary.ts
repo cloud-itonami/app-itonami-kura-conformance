@@ -11,23 +11,35 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace executeDurabilityCanary {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canaryShardKey: {
+      displayName: 'CanaryShardKey';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     checkedAt: {
       displayName: 'CheckedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
+    checkId: {
+      displayName: 'CheckId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    durabilityCheckId: {
-      displayName: 'DurabilityCheckId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,16 +59,34 @@ export namespace executeDurabilityCanary {
       nullable: false;
       type: 'string';
     };
-    readSucceeded: {
-      displayName: 'ReadSucceeded';
+    integrityDigest: {
+      displayName: 'IntegrityDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    providerId: {
+      displayName: 'ProviderId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    readBackSucceeded: {
+      displayName: 'ReadBackSucceeded';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    shardKey: {
-      displayName: 'ShardKey';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,14 +110,18 @@ export namespace executeDurabilityCanary {
   };
 
   /**
-   * Perform a scheduled canary write-and-read cycle against the target storage provider.
+   * Triggers a canary write-and-read-back cycle against a storage provider to verify ongoing data integrity.
    */
   export interface Params {
+    readonly canaryShardKey: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly checkedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly checkId: ActionParam.PrimitiveType<'string'>;
 
-    readonly durabilityCheckId: ActionParam.PrimitiveType<'string'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -95,9 +129,15 @@ export namespace executeDurabilityCanary {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly readSucceeded: ActionParam.PrimitiveType<'boolean'>;
+    readonly integrityDigest?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly shardKey: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly providerId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly readBackSucceeded: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +149,7 @@ export namespace executeDurabilityCanary {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Perform a scheduled canary write-and-read cycle against the target storage provider.
+     * Triggers a canary write-and-read-back cycle against a storage provider to verify ongoing data integrity.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: executeDurabilityCanary.Params,
@@ -124,20 +164,25 @@ export namespace executeDurabilityCanary {
 }
 
 /**
- * Perform a scheduled canary write-and-read cycle against the target storage provider.
+ * Triggers a canary write-and-read-back cycle against a storage provider to verify ongoing data integrity.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} canaryShardKey
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [checkedAt]
+ * @param {ActionParam.PrimitiveType<"string">} checkId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} durabilityCheckId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} readSucceeded
- * @param {ActionParam.PrimitiveType<"string">} shardKey
+ * @param {ActionParam.PrimitiveType<"string">} [integrityDigest]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [providerId]
+ * @param {ActionParam.PrimitiveType<"boolean">} readBackSucceeded
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"boolean">} writeSucceeded
@@ -145,7 +190,7 @@ export namespace executeDurabilityCanary {
 export interface executeDurabilityCanary extends ActionDefinition<executeDurabilityCanary.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'executeDurabilityCanary';
-    description: 'Perform a scheduled canary write-and-read cycle against the target storage provider.';
+    description: 'Triggers a canary write-and-read-back cycle against a storage provider to verify ongoing data integrity.';
     displayName: 'Execute Durability Canary';
     modifiedEntities: {
       DurabilityCheck: {

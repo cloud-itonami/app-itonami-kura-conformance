@@ -17,14 +17,18 @@ import type {
 
 export namespace WorkerDeployment {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'compatibilityDate'
     | 'createdAt'
     | 'cronSchedule'
+    | 'deployedAt'
     | 'deploymentId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isLive'
+    | 'isPromoted'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'workerName';
@@ -34,6 +38,12 @@ export namespace WorkerDeployment {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,6 +62,12 @@ export namespace WorkerDeployment {
      *   display name: 'CronSchedule'
      */
     readonly cronSchedule: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeployedAt'
+     */
+    readonly deployedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -79,9 +95,21 @@ export namespace WorkerDeployment {
     /**
      *   property status: active
      *
-     *   display name: 'IsLive'
+     *   display name: 'IsPromoted'
      */
-    readonly isLive: $PropType['boolean'] | undefined;
+    readonly isPromoted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
     strictProps: WorkerDeployment.StrictProps;
     requiredProps: 'deploymentId';
     apiName: 'WorkerDeployment';
-    description: 'A deployed Cloudflare Worker instance that executes the kura conformance harness on a scheduled basis.';
+    description: 'A deployed Cloudflare Worker instance that executes kura conformance probes against registered storage providers.';
     displayName: 'Worker Deployment';
     icon: {
       type: 'blueprint';
@@ -139,10 +167,10 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       runs: $ObjectMetadata.Link<ConformanceRun, true>;
@@ -151,6 +179,12 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
     primaryKeyApiName: 'deploymentId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -169,6 +203,12 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
        *   display name: 'CronSchedule'
        */
       cronSchedule: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeployedAt'
+       */
+      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,9 +236,21 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsLive'
+       *   display name: 'IsPromoted'
        */
-      isLive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPromoted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
