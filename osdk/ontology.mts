@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-kura-conformance under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objConformanceRun = defineObject({
   apiName: "ConformanceRun",
   displayName: "Conformance Run",
   pluralDisplayName: "Conformance Runs",
-  description: "A single execution of the kura shard-store contract verification against a storage provider, producing a pass/fail result per assertion.",
+  description: "A single invocation of the kura shard-store contract verification against a storage provider, producing a pass/fail verdict across all probe assertions.",
   primaryKeyPropertyApiName: "runId",
   titlePropertyApiName: "runId",
   implementsInterfaces: interfaceMapping,
@@ -92,64 +136,18 @@ export const objConformanceRun = defineObject({
     runId: str(),
     startedAt: ts(),
     completedAt: ts(),
-    totalAssertions: int(),
-    passedAssertions: int(),
-    failedAssertions: int(),
-    isHealthy: bool(),
+    totalProbes: int(),
+    passedProbes: int(),
+    failedProbes: int(),
+    verdict: str(),
     deploymentId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objStorageProvider = defineObject({
-  apiName: "StorageProvider",
-  displayName: "Storage Provider",
-  pluralDisplayName: "Storage Providers",
-  description: "A backing object-storage service (e.g. Cloudflare R2, Backblaze B2) against which the kura shard-store contract is verified.",
-  primaryKeyPropertyApiName: "providerId",
-  titlePropertyApiName: "providerId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    providerId: str(),
-    providerName: str(),
-    transportProtocol: str(),
-    bucketName: str(),
-    isActive: bool(),
-    runId: str(),
-    durabilityCheckId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objContractAssertion = defineObject({
-  apiName: "ContractAssertion",
-  displayName: "Contract Assertion",
-  pluralDisplayName: "Contract Assertions",
-  description: "A single assertion from the kura shard-store contract specification, verifying a specific protocol behavior such as read-after-write durability or list completeness.",
-  primaryKeyPropertyApiName: "assertionId",
-  titlePropertyApiName: "assertionId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    assertionId: str(),
-    assertionName: str(),
-    assertionCategory: str(),
-    isAsync: bool(),
-    usesAdvanced: bool(),
-    probeResultId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -159,44 +157,27 @@ export const objProbeResult = defineObject({
   apiName: "ProbeResult",
   displayName: "Probe Result",
   pluralDisplayName: "Probe Results",
-  description: "The outcome of evaluating a single contract assertion against a specific storage provider during a conformance run.",
-  primaryKeyPropertyApiName: "probeResultId",
-  titlePropertyApiName: "probeResultId",
+  description: "The outcome of a single probe assertion within a conformance run, capturing the specific kura protocol operation tested and whether it matched expected behavior.",
+  primaryKeyPropertyApiName: "probeId",
+  titlePropertyApiName: "probeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    probeResultId: str(),
+    probeId: str(),
+    probeName: str(),
     passed: bool(),
-    failureMessage: str(),
+    actualValue: str(),
+    expectedValue: str(),
     latencyMs: dbl(),
-    evaluatedAt: ts(),
+    recordedAt: ts(),
     runId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objWorkerDeployment = defineObject({
-  apiName: "WorkerDeployment",
-  displayName: "Worker Deployment",
-  pluralDisplayName: "Worker Deployments",
-  description: "A deployed Cloudflare Worker instance that executes the kura conformance harness on a scheduled basis.",
-  primaryKeyPropertyApiName: "deploymentId",
-  titlePropertyApiName: "deploymentId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    deploymentId: str(),
-    workerName: str(),
-    compatibilityDate: str(),
-    cronSchedule: str(),
-    isLive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    assertionId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -206,46 +187,110 @@ export const objDurabilityCheck = defineObject({
   apiName: "DurabilityCheck",
   displayName: "Durability Check",
   pluralDisplayName: "Durability Checks",
-  description: "A scheduled canary write-and-read cycle that verifies data persists correctly across the storage provider's durability guarantees.",
-  primaryKeyPropertyApiName: "durabilityCheckId",
-  titlePropertyApiName: "durabilityCheckId",
+  description: "A scheduled canary durability verification that writes and re-reads a known shard to confirm the storage provider maintains data integrity over time.",
+  primaryKeyPropertyApiName: "checkId",
+  titlePropertyApiName: "checkId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    durabilityCheckId: str(),
-    shardKey: str(),
+    checkId: str(),
+    canaryShardKey: str(),
     writeSucceeded: bool(),
-    readSucceeded: bool(),
+    readBackSucceeded: bool(),
+    integrityDigest: str(),
     checkedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    providerId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkRunExecutedAgainstProvider = defineLink({
-  apiName: "runExecutedAgainstProvider",
-  one: {
-    object: objConformanceRun,
-    metadata: {
-      apiName: "provider",
-      displayName: "provider",
-      pluralDisplayName: "provider",
-      visibility: "NORMAL",
-    },
+export const objStorageProvider = defineObject({
+  apiName: "StorageProvider",
+  displayName: "Storage Provider",
+  pluralDisplayName: "Storage Providers",
+  description: "A registered storage backend (Cloudflare R2, Backblaze B2, etc.) against which kura shard-store conformance is executed.",
+  primaryKeyPropertyApiName: "providerId",
+  titlePropertyApiName: "providerId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    providerId: str(),
+    providerName: str(),
+    transportProtocol: str(),
+    bucketName: str(),
+    registeredAt: ts(),
+    isActive: bool(),
+    runId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objStorageProvider,
-    metadata: {
-      apiName: "runs",
-      displayName: "runs",
-      pluralDisplayName: "runs",
-      visibility: "NORMAL",
-    },
+});
+
+export const objWorkerDeployment = defineObject({
+  apiName: "WorkerDeployment",
+  displayName: "Worker Deployment",
+  pluralDisplayName: "Worker Deployments",
+  description: "A deployed Cloudflare Worker instance that executes kura conformance probes against registered storage providers.",
+  primaryKeyPropertyApiName: "deploymentId",
+  titlePropertyApiName: "deploymentId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    deploymentId: str(),
+    workerName: str(),
+    compatibilityDate: str(),
+    cronSchedule: str(),
+    deployedAt: ts(),
+    isPromoted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  manyForeignKeyProperty: "runId",
+});
+
+export const objContractAssertion = defineObject({
+  apiName: "ContractAssertion",
+  displayName: "Contract Assertion",
+  pluralDisplayName: "Contract Assertions",
+  description: "A formal assertion in the kura shard-store contract specification, defining expected behavior for a specific protocol operation.",
+  primaryKeyPropertyApiName: "assertionId",
+  titlePropertyApiName: "assertionId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    assertionId: str(),
+    assertionName: str(),
+    protocolVersion: str(),
+    isAsync: bool(),
+    requiresAdvanced: bool(),
+    documentedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
 });
 
 export const linkRunContainsProbeResults = defineLink({
@@ -262,40 +307,63 @@ export const linkRunContainsProbeResults = defineLink({
   toMany: {
     object: objProbeResult,
     metadata: {
-      apiName: "run",
-      displayName: "run",
-      pluralDisplayName: "run",
+      apiName: "parentRun",
+      displayName: "parentRun",
+      pluralDisplayName: "parentRun",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "runId",
 });
 
-export const linkProbeResultEvaluatesAssertion = defineLink({
-  apiName: "probeResultEvaluatesAssertion",
+export const linkRunExecutedAgainstProvider = defineLink({
+  apiName: "runExecutedAgainstProvider",
   one: {
-    object: objProbeResult,
+    object: objConformanceRun,
     metadata: {
-      apiName: "assertion",
-      displayName: "assertion",
-      pluralDisplayName: "assertion",
+      apiName: "providers",
+      displayName: "providers",
+      pluralDisplayName: "providers",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objContractAssertion,
+    object: objStorageProvider,
     metadata: {
-      apiName: "probeResults",
-      displayName: "probeResults",
-      pluralDisplayName: "probeResults",
+      apiName: "runs",
+      displayName: "runs",
+      pluralDisplayName: "runs",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "probeResultId",
+  manyForeignKeyProperty: "runId",
 });
 
-export const linkWorkerDeploymentSchedulesRuns = defineLink({
-  apiName: "workerDeploymentSchedulesRuns",
+export const linkProviderHostsDurabilityChecks = defineLink({
+  apiName: "providerHostsDurabilityChecks",
+  one: {
+    object: objStorageProvider,
+    metadata: {
+      apiName: "durabilityChecks",
+      displayName: "durabilityChecks",
+      pluralDisplayName: "durabilityChecks",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDurabilityCheck,
+    metadata: {
+      apiName: "hostProvider",
+      displayName: "hostProvider",
+      pluralDisplayName: "hostProvider",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "providerId",
+});
+
+export const linkDeploymentExecutesRuns = defineLink({
+  apiName: "deploymentExecutesRuns",
   one: {
     object: objWorkerDeployment,
     metadata: {
@@ -308,49 +376,95 @@ export const linkWorkerDeploymentSchedulesRuns = defineLink({
   toMany: {
     object: objConformanceRun,
     metadata: {
-      apiName: "deployment",
-      displayName: "deployment",
-      pluralDisplayName: "deployment",
+      apiName: "executingDeployment",
+      displayName: "executingDeployment",
+      pluralDisplayName: "executingDeployment",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "deploymentId",
 });
 
-export const linkDurabilityCheckTargetsProvider = defineLink({
-  apiName: "durabilityCheckTargetsProvider",
+export const linkAssertionCoversProbe = defineLink({
+  apiName: "assertionCoversProbe",
   one: {
-    object: objDurabilityCheck,
+    object: objContractAssertion,
     metadata: {
-      apiName: "provider",
-      displayName: "provider",
-      pluralDisplayName: "provider",
+      apiName: "probeResults",
+      displayName: "probeResults",
+      pluralDisplayName: "probeResults",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objStorageProvider,
+    object: objProbeResult,
     metadata: {
-      apiName: "durabilityChecks",
-      displayName: "durabilityChecks",
-      pluralDisplayName: "durabilityChecks",
+      apiName: "coveringAssertion",
+      displayName: "coveringAssertion",
+      pluralDisplayName: "coveringAssertion",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "durabilityCheckId",
+  manyForeignKeyProperty: "assertionId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kuraConformanceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kuraConformanceGovernedRecords",
+      displayName: "kuraConformanceGovernedRecords",
+      pluralDisplayName: "kuraConformanceGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objConformanceRun,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kuraConformanceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kuraConformanceDomainItems",
+      displayName: "kuraConformanceDomainItems",
+      pluralDisplayName: "kuraConformanceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objConformanceRun,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionInitiateConformanceRun = defineCreateObjectAction({
   objectType: objConformanceRun,
   apiName: "initiate-conformance-run",
   displayName: "Initiate Conformance Run",
-  description: "Start a new conformance run against the specified storage provider, evaluating all contract assertions.",
+  description: "Creates a new conformance run targeting a registered storage provider, scheduling probe execution against the kura shard-store contract.",
   status: "active",
   parameterConfiguration: {
     runId: reqStr(),
     startedAt: reqTs(),
     completedAt: reqTs(),
-    totalAssertions: reqInt(),
+    totalProbes: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -363,13 +477,32 @@ export const actionRecordProbeOutcome = defineCreateObjectAction({
   objectType: objProbeResult,
   apiName: "record-probe-outcome",
   displayName: "Record Probe Outcome",
-  description: "Record the pass/fail result and latency for a single contract assertion evaluation.",
+  description: "Records the result of a single probe assertion including pass/fail status, actual vs expected values, and latency measurement.",
   status: "active",
   parameterConfiguration: {
-    probeResultId: reqStr(),
+    probeId: reqStr(),
+    probeName: reqStr(),
     passed: reqBool(),
-    failureMessage: reqStr(),
-    latencyMs: reqDbl(),
+    actualValue: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionExecuteDurabilityCanary = defineCreateObjectAction({
+  objectType: objDurabilityCheck,
+  apiName: "execute-durability-canary",
+  displayName: "Execute Durability Canary",
+  description: "Triggers a canary write-and-read-back cycle against a storage provider to verify ongoing data integrity.",
+  status: "active",
+  parameterConfiguration: {
+    checkId: reqStr(),
+    canaryShardKey: reqStr(),
+    writeSucceeded: reqBool(),
+    readBackSucceeded: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -382,7 +515,7 @@ export const actionRegisterStorageProvider = defineCreateObjectAction({
   objectType: objStorageProvider,
   apiName: "register-storage-provider",
   displayName: "Register Storage Provider",
-  description: "Add a new storage provider (R2 or B2) to the conformance testing roster.",
+  description: "Registers a new storage backend (R2, B2, etc.) for inclusion in the conformance testing matrix.",
   status: "active",
   parameterConfiguration: {
     providerId: reqStr(),
@@ -397,30 +530,11 @@ export const actionRegisterStorageProvider = defineCreateObjectAction({
   },
 });
 
-export const actionExecuteDurabilityCanary = defineCreateObjectAction({
-  objectType: objDurabilityCheck,
-  apiName: "execute-durability-canary",
-  displayName: "Execute Durability Canary",
-  description: "Perform a scheduled canary write-and-read cycle against the target storage provider.",
-  status: "active",
-  parameterConfiguration: {
-    durabilityCheckId: reqStr(),
-    shardKey: reqStr(),
-    writeSucceeded: reqBool(),
-    readSucceeded: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
 export const actionPromoteWorkerDeployment = defineCreateObjectAction({
   objectType: objWorkerDeployment,
   apiName: "promote-worker-deployment",
   displayName: "Promote Worker Deployment",
-  description: "Mark a worker deployment as live and enable its cron schedule for conformance runs.",
+  description: "Promotes a worker deployment to production status, enabling scheduled cron-based conformance execution.",
   status: "active",
   parameterConfiguration: {
     deploymentId: reqStr(),

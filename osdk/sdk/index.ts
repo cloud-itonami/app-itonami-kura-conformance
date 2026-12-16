@@ -14,6 +14,8 @@ export {
   ConformanceRun,
   ContractAssertion,
   DurabilityCheck,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   ProbeResult,
   StorageProvider,
   WorkerDeployment,

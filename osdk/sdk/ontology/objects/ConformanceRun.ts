@@ -1,9 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { StorageProvider } from './StorageProvider.js';
 import type { ProbeResult } from './ProbeResult.js';
+import type { StorageProvider } from './StorageProvider.js';
 import type { WorkerDeployment } from './WorkerDeployment.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,28 +21,39 @@ import type {
 
 export namespace ConformanceRun {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'deploymentId'
     | 'egressPermitted'
     | 'executionMode'
-    | 'failedAssertions'
+    | 'failedProbes'
     | 'governanceStatus'
-    | 'isHealthy'
-    | 'passedAssertions'
+    | 'ontologyVerificationState'
+    | 'passedProbes'
+    | 'repositoryAnchorId'
     | 'runId'
     | 'startedAt'
-    | 'totalAssertions'
+    | 'totalProbes'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verdict';
 
   export interface Links {
-    readonly deployment: $SingleLinkAccessor<WorkerDeployment>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly executingDeployment: $SingleLinkAccessor<WorkerDeployment>;
     readonly probeResults: ProbeResult.ObjectSet;
-    readonly provider: StorageProvider.ObjectSet;
+    readonly providers: StorageProvider.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,9 +87,9 @@ export namespace ConformanceRun {
     /**
      *   property status: active
      *
-     *   display name: 'FailedAssertions'
+     *   display name: 'FailedProbes'
      */
-    readonly failedAssertions: $PropType['integer'] | undefined;
+    readonly failedProbes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +99,21 @@ export namespace ConformanceRun {
     /**
      *   property status: active
      *
-     *   display name: 'IsHealthy'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isHealthy: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PassedAssertions'
+     *   display name: 'PassedProbes'
      */
-    readonly passedAssertions: $PropType['integer'] | undefined;
+    readonly passedProbes: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,9 +129,9 @@ export namespace ConformanceRun {
     /**
      *   property status: active
      *
-     *   display name: 'TotalAssertions'
+     *   display name: 'TotalProbes'
      */
-    readonly totalAssertions: $PropType['integer'] | undefined;
+    readonly totalProbes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -125,6 +144,12 @@ export namespace ConformanceRun {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Verdict'
+     */
+    readonly verdict: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -155,7 +180,7 @@ export interface ConformanceRun extends $ObjectTypeDefinition {
     strictProps: ConformanceRun.StrictProps;
     requiredProps: 'runId';
     apiName: 'ConformanceRun';
-    description: 'A single execution of the kura shard-store contract verification against a storage provider, producing a pass/fail result per assertion.';
+    description: 'A single invocation of the kura shard-store contract verification against a storage provider, producing a pass/fail verdict across all probe assertions.';
     displayName: 'Conformance Run';
     icon: {
       type: 'blueprint';
@@ -164,20 +189,28 @@ export interface ConformanceRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      deployment: $ObjectMetadata.Link<WorkerDeployment, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      executingDeployment: $ObjectMetadata.Link<WorkerDeployment, false>;
       probeResults: $ObjectMetadata.Link<ProbeResult, true>;
-      provider: $ObjectMetadata.Link<StorageProvider, true>;
+      providers: $ObjectMetadata.Link<StorageProvider, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'runId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,9 +244,9 @@ export interface ConformanceRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FailedAssertions'
+       *   display name: 'FailedProbes'
        */
-      failedAssertions: $PropertyDef<'integer', 'nullable', 'single'>;
+      failedProbes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,15 +256,21 @@ export interface ConformanceRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsHealthy'
+       *   display name: 'OntologyVerificationState'
        */
-      isHealthy: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PassedAssertions'
+       *   display name: 'PassedProbes'
        */
-      passedAssertions: $PropertyDef<'integer', 'nullable', 'single'>;
+      passedProbes: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -247,9 +286,9 @@ export interface ConformanceRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TotalAssertions'
+       *   display name: 'TotalProbes'
        */
-      totalAssertions: $PropertyDef<'integer', 'nullable', 'single'>;
+      totalProbes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -262,6 +301,12 @@ export interface ConformanceRun extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Verdict'
+       */
+      verdict: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.ConformanceRun';
     status: 'ACTIVE';

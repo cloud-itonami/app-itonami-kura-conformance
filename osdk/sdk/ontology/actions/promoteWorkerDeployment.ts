@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteWorkerDeployment {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     compatibilityDate: {
       displayName: 'CompatibilityDate';
       multiplicity: false;
@@ -28,6 +34,12 @@ export namespace promoteWorkerDeployment {
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    deployedAt: {
+      displayName: 'DeployedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     deploymentId: {
       displayName: 'DeploymentId';
@@ -53,11 +65,23 @@ export namespace promoteWorkerDeployment {
       nullable: false;
       type: 'string';
     };
-    isLive: {
-      displayName: 'IsLive';
+    isPromoted: {
+      displayName: 'IsPromoted';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,14 +104,18 @@ export namespace promoteWorkerDeployment {
   };
 
   /**
-   * Mark a worker deployment as live and enable its cron schedule for conformance runs.
+   * Promotes a worker deployment to production status, enabling scheduled cron-based conformance execution.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly compatibilityDate: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly cronSchedule: ActionParam.PrimitiveType<'string'>;
+
+    readonly deployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly deploymentId: ActionParam.PrimitiveType<'string'>;
 
@@ -97,7 +125,11 @@ export namespace promoteWorkerDeployment {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isLive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isPromoted?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace promoteWorkerDeployment {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a worker deployment as live and enable its cron schedule for conformance runs.
+     * Promotes a worker deployment to production status, enabling scheduled cron-based conformance execution.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteWorkerDeployment.Params,
@@ -124,20 +156,24 @@ export namespace promoteWorkerDeployment {
 }
 
 /**
- * Mark a worker deployment as live and enable its cron schedule for conformance runs.
+ * Promotes a worker deployment to production status, enabling scheduled cron-based conformance execution.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} compatibilityDate
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} cronSchedule
+ * @param {ActionParam.PrimitiveType<"timestamp">} [deployedAt]
  * @param {ActionParam.PrimitiveType<"string">} deploymentId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isLive]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPromoted]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} workerName
@@ -145,7 +181,7 @@ export namespace promoteWorkerDeployment {
 export interface promoteWorkerDeployment extends ActionDefinition<promoteWorkerDeployment.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteWorkerDeployment';
-    description: 'Mark a worker deployment as live and enable its cron schedule for conformance runs.';
+    description: 'Promotes a worker deployment to production status, enabling scheduled cron-based conformance execution.';
     displayName: 'Promote Worker Deployment';
     modifiedEntities: {
       WorkerDeployment: {

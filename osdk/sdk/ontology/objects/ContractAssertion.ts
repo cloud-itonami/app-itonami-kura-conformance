@@ -17,30 +17,27 @@ import type {
 
 export namespace ContractAssertion {
   export type PropertyKeys =
-    | 'assertionCategory'
     | 'assertionId'
     | 'assertionName'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'documentedAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
     | 'isAsync'
-    | 'probeResultId'
+    | 'ontologyVerificationState'
+    | 'protocolVersion'
+    | 'repositoryAnchorId'
+    | 'requiresAdvanced'
     | 'updatedAt'
-    | 'usesAdvanced'
     | 'validationDigest';
 
   export interface Links {
-    readonly probeResults: $SingleLinkAccessor<ProbeResult>;
+    readonly probeResults: ProbeResult.ObjectSet;
   }
 
   export interface Props {
-    /**
-     *   property status: active
-     *
-     *   display name: 'AssertionCategory'
-     */
-    readonly assertionCategory: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,9 +53,21 @@ export namespace ContractAssertion {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DocumentedAt'
+     */
+    readonly documentedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -86,21 +95,33 @@ export namespace ContractAssertion {
     /**
      *   property status: active
      *
-     *   display name: 'ProbeResultId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly probeResultId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ProtocolVersion'
+     */
+    readonly protocolVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequiresAdvanced'
+     */
+    readonly requiresAdvanced: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'UsesAdvanced'
-     */
-    readonly usesAdvanced: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface ContractAssertion extends $ObjectTypeDefinition {
     strictProps: ContractAssertion.StrictProps;
     requiredProps: 'assertionId';
     apiName: 'ContractAssertion';
-    description: 'A single assertion from the kura shard-store contract specification, verifying a specific protocol behavior such as read-after-write durability or list completeness.';
+    description: 'A formal assertion in the kura shard-store contract specification, defining expected behavior for a specific protocol operation.';
     displayName: 'Contract Assertion';
     icon: {
       type: 'blueprint';
@@ -146,24 +167,18 @@ export interface ContractAssertion extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      probeResults: $ObjectMetadata.Link<ProbeResult, false>;
+      probeResults: $ObjectMetadata.Link<ProbeResult, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'assertionId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'AssertionCategory'
-       */
-      assertionCategory: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,9 +194,21 @@ export interface ContractAssertion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DocumentedAt'
+       */
+      documentedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,21 +236,33 @@ export interface ContractAssertion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProbeResultId'
+       *   display name: 'OntologyVerificationState'
        */
-      probeResultId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ProtocolVersion'
+       */
+      protocolVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequiresAdvanced'
+       */
+      requiresAdvanced: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'UsesAdvanced'
-       */
-      usesAdvanced: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

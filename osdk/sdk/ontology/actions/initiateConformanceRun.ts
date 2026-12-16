@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace initiateConformanceRun {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     completedAt: {
       displayName: 'CompletedAt';
       multiplicity: false;
@@ -41,8 +47,8 @@ export namespace initiateConformanceRun {
       nullable: false;
       type: 'string';
     };
-    failedAssertions: {
-      displayName: 'FailedAssertions';
+    failedProbes: {
+      displayName: 'FailedProbes';
       multiplicity: false;
       nullable: true;
       type: 'integer';
@@ -53,17 +59,23 @@ export namespace initiateConformanceRun {
       nullable: false;
       type: 'string';
     };
-    isHealthy: {
-      displayName: 'IsHealthy';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    passedAssertions: {
-      displayName: 'PassedAssertions';
+    passedProbes: {
+      displayName: 'PassedProbes';
       multiplicity: false;
       nullable: true;
       type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     runId: {
       displayName: 'RunId';
@@ -77,8 +89,8 @@ export namespace initiateConformanceRun {
       nullable: false;
       type: 'timestamp';
     };
-    totalAssertions: {
-      displayName: 'TotalAssertions';
+    totalProbes: {
+      displayName: 'TotalProbes';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -95,12 +107,20 @@ export namespace initiateConformanceRun {
       nullable: false;
       type: 'string';
     };
+    verdict: {
+      displayName: 'Verdict';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
   };
 
   /**
-   * Start a new conformance run against the specified storage provider, evaluating all contract assertions.
+   * Creates a new conformance run targeting a registered storage provider, scheduling probe execution against the kura shard-store contract.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -111,29 +131,33 @@ export namespace initiateConformanceRun {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly failedAssertions?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly failedProbes?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isHealthy?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly passedAssertions?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly passedProbes?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly runId: ActionParam.PrimitiveType<'string'>;
 
     readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly totalAssertions: ActionParam.PrimitiveType<'integer'>;
+    readonly totalProbes: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly verdict?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Start a new conformance run against the specified storage provider, evaluating all contract assertions.
+     * Creates a new conformance run targeting a registered storage provider, scheduling probe execution against the kura shard-store contract.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiateConformanceRun.Params,
@@ -148,31 +172,34 @@ export namespace initiateConformanceRun {
 }
 
 /**
- * Start a new conformance run against the specified storage provider, evaluating all contract assertions.
+ * Creates a new conformance run targeting a registered storage provider, scheduling probe execution against the kura shard-store contract.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} [deploymentId]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} [failedAssertions]
+ * @param {ActionParam.PrimitiveType<"integer">} [failedProbes]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isHealthy]
- * @param {ActionParam.PrimitiveType<"integer">} [passedAssertions]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} [passedProbes]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} runId
  * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
- * @param {ActionParam.PrimitiveType<"integer">} totalAssertions
+ * @param {ActionParam.PrimitiveType<"integer">} totalProbes
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} [verdict]
  */
 export interface initiateConformanceRun extends ActionDefinition<initiateConformanceRun.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiateConformanceRun';
-    description: 'Start a new conformance run against the specified storage provider, evaluating all contract assertions.';
+    description: 'Creates a new conformance run targeting a registered storage provider, scheduling probe execution against the kura shard-store contract.';
     displayName: 'Initiate Conformance Run';
     modifiedEntities: {
       ConformanceRun: {
